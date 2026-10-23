@@ -720,7 +720,7 @@ public static class Parser
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IParser<TToken, T> AbortWhenFail<TToken, T>(this IParser<TToken, T> parser, Func<IFailure<TToken, T>, string> message)
-        => new AbortOnFailure<TToken, T>(parser, message, onlyIfEntered: false);
+        => new AbortWhenFail<TToken, T>(parser, message);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IParser<TToken, T> AbortIfEntered<TToken, T>(this IParser<TToken, T> parser)
@@ -728,7 +728,7 @@ public static class Parser
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IParser<TToken, T> AbortIfEntered<TToken, T>(this IParser<TToken, T> parser, Func<IFailure<TToken, T>, string> message)
-        => new AbortOnFailure<TToken, T>(parser, message, onlyIfEntered: true);
+        => new AbortIfEntered<TToken, T>(parser, message);
 
     #endregion
 
