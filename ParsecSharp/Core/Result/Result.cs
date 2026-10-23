@@ -22,6 +22,14 @@ public static class Result
         => new FailureWithMessage<TToken, TState, T>(message, state);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static IResult<TToken, T> Failure<TToken, T>(IFailure<TToken, T> failure, string message)
+        => new FailureOverrideMessage<TToken, T, T>(failure, message);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static IResult<TToken, T> Failure<TToken, TIgnore, T>(IFailure<TToken, TIgnore> failure, string message)
+        => new FailureOverrideMessage<TToken, TIgnore, T>(failure, message);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IResult<TToken, T> Success<TToken, TState, T>(T value, TState state)
         where TState : IParsecState<TToken, TState>
         => new Success<TToken, TState, T>(value, state);
