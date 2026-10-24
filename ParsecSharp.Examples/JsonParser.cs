@@ -1,4 +1,3 @@
-using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -72,28 +71,23 @@ public class JsonParser
 
         // Matches the sign of a JSON Number.
         // minus = %x2D ; == '-'
-        var sign = Optional(Char('-').Map(_ => -1), 1);
+        var sign = Optional(Char('-'), '+');
 
         // Matches the integer part of a JSON Number.
         // int = zero / ( digit1-9 *DIGIT )
-        var integer = Char('0').Map(_ => 0) | OneOf("123456789").Append(Many(AsciiDigit())).ToInt();
+        var integer = Char('0').AsString() | OneOf("123456789").Append(Many(AsciiDigit()).AsString());
 
         // Matches the fractional part of a JSON Number.
         // frac = decimal-point 1*DIGIT
-        var frac = Char('.').Append(Many1(AsciiDigit())).ToDouble();
+        var frac = Char('.').Append(Many1(AsciiDigit())).AsString();
 
         // Matches the exponent part of a JSON Number.
         // exp = e [ minus / plus ] 1*DIGIT
-        var exp = CharIgnoreCase('e').Right(Optional(OneOf("-+"), '+').Append(Many1(AsciiDigit())).ToInt());
+        var exp = CharIgnoreCase('e').Append(Optional(OneOf("-+"), '+').Append(Many1(AsciiDigit()))).AsString();
 
         // Matches a JSON Number and returns a double.
         // number = [ minus ] int [ frac ] [ exp ]
-        var jsonNumber =
-            from s in sign
-            from i in integer
-            from f in Optional(frac, 0.0)
-            from e in Optional(exp, 0)
-            select s * (i + f) * Math.Pow(10, e);
+        var jsonNumber = sign.Append(integer).AppendOptional(frac).AppendOptional(exp).ToDouble();
 
         // Matches a JSON Boolean.
         // true = %x74.72.75.65
